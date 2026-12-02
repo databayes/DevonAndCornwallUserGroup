@@ -1,0 +1,67 @@
+// Use a what-if query to compare today's margin with a price promotion.
+// Assumptions: prices fall 10%; volume and total cost stay unchanged.
+// This is a sensitivity scenario, not a prediction of customer demand.
+// All measures below are query-scoped; running this does not change the model.
+DEFINE
+    MEASURE Sales[Total Sales] = SUM ( Sales[Revenue] )
+    MEASURE Sales[Total Cost] = SUM ( Sales[Cost] )
+    MEASURE Sales[Margin %] =
+        // Calculate profit divided by revenue, not an average of row margins.
+        DIVIDE ( [Total Sales] - [Total Cost], [Total Sales] )
+    MEASURE Sales[Promo Margin %] =
+        // Version 1: name the calculated promotional revenue and reuse it.
+        // Inside a measure, this VAR is evaluated in the current filter context.
+        // It therefore uses category revenue when we group by Category below.
+        VAR PromoSales = [Total Sales] * 0.90
+        RETURN
+            DIVIDE ( PromoSales - [Total Cost], PromoSales )
+
+    MEASURE Sales[Promo Margin % - Percentage VAR] =
+        // Version 2: the only VAR is the promotion percentage.
+        // 0.10 means 10% OFF, so the retained revenue factor is 1 - 0.10.
+        // Use this version to put the scenario assumption in one obvious place.
+        // Trade-off: the promotional revenue expression is repeated.
+        VAR PromotionPct = 0.10
+        RETURN
+            DIVIDE (
+                [Total Sales] * ( 1 - PromotionPct ) - [Total Cost],
+                [Total Sales] * ( 1 - PromotionPct )
+            )
+
+// Result 1: the original whole-model comparison.
+// ROW supplies no category grouping, so both measures use the overall context.
+// Expected: Current 27.78%, Promotion 19.75% (rounded).
+EVALUATE
+    ROW (
+        "Current", [Margin %],
+        "Promotion", [Promo Margin %]
+    )
+
+// Result 2: compare the same measures separately for each category.
+// SUMMARIZECOLUMNS creates category filter context for every measure evaluation.
+// With PromotionPct = 0.10, both promotional versions should match.
+// Bikes: 23.00% -> 14.44%; Clothing: 40.00% -> 33.33%;
+// Accessories: 43.33% -> 37.04%. Query output may show decimal ratios.
+EVALUATE
+    SUMMARIZECOLUMNS (
+        Sales[Category],
+        "Sales", [Total Sales],
+        "Current", [Margin %],
+        "Promotion", [Promo Margin %],
+        "Promotion - Percentage VAR", [Promo Margin % - Percentage VAR]
+    )
+ORDER BY [Sales] DESC
+
+// Result 3: compare the alternative at the overall level too.
+// Overall margin is calculated from overall sales and costs;
+// it is NOT the simple average of the category margins.
+EVALUATE
+    ROW (
+        "Current", [Margin %],
+        "Promotion", [Promo Margin %],
+        "Promotion - Percentage VAR", [Promo Margin % - Percentage VAR]
+    )
+
+// Run the whole tab to see all three result sets in DAX query view.
+// For a single-result consumer, keep DEFINE plus just one EVALUATE section.
+// Changing PromotionPct affects only version 2; version 1 stays at 10% off.

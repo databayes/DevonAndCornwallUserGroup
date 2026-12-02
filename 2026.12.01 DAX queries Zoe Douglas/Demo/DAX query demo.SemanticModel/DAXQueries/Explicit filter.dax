@@ -1,0 +1,70 @@
+// For this simple Bikes condition, start with option 1. 
+// Use option 2 for genuinely row-level filtering, 
+// and option 3 for filtering the currently visible category values.
+
+
+EVALUATE
+	// Use this for a simple condition on a column.
+	// CALCULATETABLE applies the category filter before evaluating
+	// the summary, so both the products and sales reflect Bikes.
+	CALCULATETABLE(
+		SUMMARIZECOLUMNS(
+			Sales[Product],
+			"Sales", SUM(Sales[Revenue])
+		),
+
+		// By default, replaces any existing filter on Category.
+		// Filters on other columns remain in effect.
+		// Use KEEPFILTERS if Bikes should intersect with an
+		// existing category selection instead of replacing it.
+		Sales[Category] = "Bikes"
+	)
+	ORDER BY [Sales] DESC
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Sales[Product],
+
+		// FILTER examines the Sales rows visible in the current
+		// filter context and returns only rows belonging to Bikes.
+		// SUMMARIZECOLUMNS uses that table to filter its summary.
+		//
+		// Use this when the rule genuinely needs row-level logic,
+		// for example comparing Revenue and Cost on each sales row.
+		//
+		// For Category = "Bikes" alone, filtering the whole table
+		// is broader than necessary: it carries all Sales columns,
+		// can affect related tables through expanded-table semantics,
+		// and may be more expensive on a large semantic model.
+		FILTER(
+			Sales,
+			Sales[Category] = "Bikes"
+		),
+
+		"Sales", SUM(Sales[Revenue])
+	)
+	ORDER BY [Sales] DESC
+
+
+EVALUATE
+	SUMMARIZECOLUMNS(
+		Sales[Product],
+
+		// VALUES returns the distinct Category values visible
+		// in the current filter context.
+		// FILTER checks those values and keeps only Bikes.
+		//
+		// Use this when the rule is about categories, not
+		// individual sales rows. The filter table contains
+		// only Category, keeping the filter narrowly scoped.
+		//
+		// Existing context matters: if Bikes is not among the
+		// visible values, this returns an empty filter table.
+		// It does not bring Bikes back into the selection.
+		FILTER(
+			VALUES(Sales[Category]),
+			Sales[Category] = "Bikes"
+		),
+
+		"Sales", SUM(Sales[Revenue])
+	)
+	ORDER BY [Sales] DESC

@@ -1,0 +1,13 @@
+// Use this to inspect or document measures in the semantic model.
+// INFO.VIEW.MEASURES returns metadata, not sales data.
+// SELECTCOLUMNS selects and renames the fields returned to the consumer.
+// DAX expressions are visible only with the required write permissions;
+// they are not shown through a Desktop live connection.
+// API behavior must be checked for the specific endpoint and caller.
+EVALUATE
+    SELECTCOLUMNS (
+        INFO.VIEW.MEASURES (),
+        "Measure", [Name],
+        "Home table", [Table],
+        "DAX", [Expression]
+    )

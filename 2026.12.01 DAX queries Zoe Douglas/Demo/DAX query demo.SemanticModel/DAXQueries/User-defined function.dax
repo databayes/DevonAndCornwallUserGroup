@@ -1,0 +1,21 @@
+// Use a UDF to reuse the same calculation with explicit inputs.
+// This query-scoped function is not saved by running the query.
+// Requires a semantic-model engine with UDF support.
+DEFINE
+    FUNCTION Demo.Margin =
+        // Numeric revenue and cost go in; a scalar margin comes out.
+        // DIVIDE returns BLANK for a zero/blank denominator.
+        ( revenue : NUMERIC, cost : NUMERIC ) =>
+            DIVIDE ( revenue - cost, revenue )
+
+EVALUATE
+    SUMMARIZECOLUMNS (
+        Sales[Category],
+        "Margin", Demo.Margin (
+            // The caller aggregates revenue and cost for the current category.
+            // The function receives those values, not a separate category filter.
+            SUM ( Sales[Revenue] ),
+            SUM ( Sales[Cost] )
+        )
+    )
+ORDER BY [Margin] DESC

@@ -1,0 +1,19 @@
+// Use DEFINE MEASURE to experiment without changing shared semantic-model logic.
+// Same-named model measures are overridden only for this query.
+// Persist them only with an explicit model-update action.
+DEFINE
+    MEASURE Sales[Total Sales] = SUM ( Sales[Revenue] )
+    MEASURE Sales[Total Cost] = SUM ( Sales[Cost] )
+    MEASURE Sales[Margin %] =
+        // Ratio of totals, not an average of individual row margins.
+        DIVIDE ( [Total Sales] - [Total Cost], [Total Sales] )
+
+EVALUATE
+    SUMMARIZECOLUMNS (
+        // Measures are reevaluated in each category's filter context.
+        Sales[Category],
+        "Sales", [Total Sales],
+        "Margin", [Margin %]
+    )
+// Query results may show raw ratios, e.g. 0.23 rather than 23%.
+ORDER BY [Sales] DESC

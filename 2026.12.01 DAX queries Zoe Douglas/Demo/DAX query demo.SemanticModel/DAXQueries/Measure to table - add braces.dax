@@ -1,0 +1,8 @@
+// Use this to evaluate one measure without building a report visual.
+// DEFINE makes this example independent of any saved Total Sales measure.
+DEFINE
+    MEASURE Sales[Total Sales] = SUM ( Sales[Revenue] )
+// EVALUATE [Total Sales] would fail: a measure returns a scalar.
+// Braces wrap it in a one-row table named Value. Expected: 2,700.
+EVALUATE
+    { [Total Sales] }

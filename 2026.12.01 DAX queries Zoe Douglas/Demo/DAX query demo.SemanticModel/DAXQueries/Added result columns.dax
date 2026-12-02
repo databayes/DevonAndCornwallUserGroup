@@ -1,0 +1,16 @@
+// Use this to inspect row-level calculations before adding model columns.
+// ADDCOLUMNS keeps all original columns and adds temporary result columns.
+// It does not create or save calculated columns in the semantic model.
+EVALUATE
+    ADDCOLUMNS (
+        Sales,
+        // Row context: Revenue and Cost come from the current sales row.
+        "Profit", Sales[Revenue] - Sales[Cost],
+        // DIVIDE returns BLANK when Revenue is zero or blank.
+        "Margin", DIVIDE (
+            Sales[Revenue] - Sales[Cost],
+            Sales[Revenue]
+        )
+    )
+// Sort by revenue, not by the new Profit column.
+ORDER BY Sales[Revenue] DESC

@@ -1,0 +1,8 @@
+// Use ROW when you want one result row with explicit column names.
+// Each name/expression pair adds a column; expressions may also be measures.
+// Unlike a multi-row table constructor, ROW always returns a single row.
+EVALUATE
+    ROW (
+        "Category", "Bikes",
+        "Sales",     2000
+    )
