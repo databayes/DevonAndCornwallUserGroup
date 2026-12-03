@@ -1,0 +1,14 @@
+{
+  "name": "Custom730329907038601.json",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "visualHeader": [
+          {
+            "show": true
+          }
+        ]
+      }
+    }
+  }
+}

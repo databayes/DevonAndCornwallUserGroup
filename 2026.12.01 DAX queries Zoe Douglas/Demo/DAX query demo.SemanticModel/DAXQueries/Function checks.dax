@@ -1,0 +1,20 @@
+// Use small, data-independent checks to test a function's edge cases.
+// This query needs UDF support but does not depend on the Sales table.
+// The function is temporary until explicitly saved to the semantic model.
+DEFINE
+    FUNCTION Demo.Margin =
+        ( revenue : NUMERIC, cost : NUMERIC ) =>
+            DIVIDE ( revenue - cost, revenue )
+EVALUATE
+    // ROW returns one row containing three Boolean test results.
+    // All should be TRUE; FALSE reports a failed check, not a thrown error.
+    ROW (
+        "Normal",
+            // Compare within a tolerance rather than exact floating-point equality.
+            ABS ( Demo.Margin ( 100, 60 ) - 0.40 ) < 0.000001,
+        // DIVIDE without an alternate result returns BLANK for zero sales.
+        "Zero sales", ISBLANK ( Demo.Margin ( 0, 0 ) ),
+        "Loss",
+            // Costs above revenue should produce a negative margin: -0.20.
+            ABS ( Demo.Margin ( 100, 120 ) + 0.20 ) < 0.000001
+    )

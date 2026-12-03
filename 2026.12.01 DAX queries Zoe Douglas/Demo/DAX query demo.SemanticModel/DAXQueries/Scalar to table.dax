@@ -1,0 +1,5 @@
+// Use ROW to give a scalar calculation a tabular result and a useful column name.
+// EVALUATE 6 * 7 is invalid because EVALUATE expects a table expression.
+// Expected: one row, column Answer, value 42. No model data required.
+EVALUATE
+    ROW ( "Answer", 6 * 7 )

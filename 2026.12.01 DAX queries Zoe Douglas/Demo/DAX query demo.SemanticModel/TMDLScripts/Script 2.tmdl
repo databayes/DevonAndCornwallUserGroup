@@ -1,0 +1,79 @@
+createOrReplace
+
+	model Model
+		culture: en-US
+		defaultPowerBIDataSourceVersion: powerBI_V3
+		sourceQueryCulture: en-US
+		valueFilterBehavior: independent
+		dataAccessOptions
+			legacyRedirects
+			returnErrorValuesAsNull
+
+		/// Six-row sample for the DAX query presentation.
+		table Sales
+			lineageTag: 92fcfa3c-d72f-4cfa-9387-9daea8b5b2dd
+
+			measure 'Total Sales' = SUM ( Sales[Revenue] )
+				formatString: \$#,##0
+				lineageTag: 883f8047-6028-4cce-a309-fb49d67a0959
+
+			measure 'Total Cost' = SUM ( Sales[Cost] )
+				formatString: \$#,##0
+				lineageTag: 1f31d712-f901-4ecf-9e7c-a880fb749181
+
+			measure 'Margin %' = DIVIDE ( [Total Sales] - [Total Cost], [Total Sales] )
+				formatString: 0%;-0%;0%
+				lineageTag: fcdcd59e-1ee8-44f3-bb80-2ca2bc5b945c
+
+			column Product
+				dataType: string
+				lineageTag: 8a53f8ad-7652-4ccf-bc04-c837807bf3b4
+				summarizeBy: none
+				isNameInferred
+				sourceColumn: [Product]
+
+			column Category
+				dataType: string
+				lineageTag: 7d51d4c6-1167-4704-8270-07cc33201d9e
+				summarizeBy: none
+				isNameInferred
+				sourceColumn: [Category]
+
+			column Revenue
+				dataType: int64
+				formatString: #,##0
+				lineageTag: f0769832-f411-4257-9318-25f0b9eaf604
+				summarizeBy: sum
+				isNameInferred
+				sourceColumn: [Revenue]
+
+			column Cost
+				dataType: int64
+				formatString: #,##0
+				lineageTag: 046dd781-a044-416d-84a9-64317b7c2e50
+				summarizeBy: sum
+				isNameInferred
+				sourceColumn: [Cost]
+
+			partition Sales = calculated
+				mode: import
+				source =
+						DATATABLE (
+						    "Product", STRING, "Category", STRING,
+						    "Revenue", INTEGER, "Cost", INTEGER,
+						    {
+						        { "Trail Bike", "Bikes",       1200, 900 },
+						        { "City Bike",  "Bikes",        800, 640 },
+						        { "Helmet",     "Accessories", 200, 100 },
+						        { "Gloves",     "Accessories", 100,  70 },
+						        { "Jersey",     "Clothing",    300, 180 },
+						        { "Socks",      "Clothing",    100,  60 }
+						    }
+						)
+
+		cultureInfo en-US
+
+		annotation __PBI_TimeIntelligenceEnabled = 0
+
+		annotation PBI_ProTooling = ["TMDLView_Desktop","DevMode","MCP-PBIModeling","DaxQueryView_Desktop"]
+

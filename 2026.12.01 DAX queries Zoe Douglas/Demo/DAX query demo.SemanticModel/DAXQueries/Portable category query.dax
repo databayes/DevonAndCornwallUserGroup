@@ -1,0 +1,13 @@
+// Use a small, stable result shape in a report, Excel, a flow, or an API client.
+// Inline aggregations mean this example requires only Sales, not saved measures.
+// Standalone queries do not automatically inherit report slicers.
+EVALUATE
+    SUMMARIZECOLUMNS (
+        // One row per category; each expression uses that category's filter context.
+        Sales[Category],
+        "Sales", SUM ( Sales[Revenue] ),
+        "Profit", SUM ( Sales[Revenue] ) - SUM ( Sales[Cost] )
+    )
+// Explicit ordering makes the output easier to compare across consumers.
+// Destination permissions and result limits still apply.
+ORDER BY [Sales] DESC

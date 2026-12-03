@@ -1,0 +1,20 @@
+// Use a table variable to name an intermediate result and analyze it further.
+// Neither the variable nor these query-scoped measures create stored model objects.
+DEFINE
+    MEASURE Sales[Total Sales] = SUM ( Sales[Revenue] )
+    MEASURE Sales[Total Cost] = SUM ( Sales[Cost] )
+    MEASURE Sales[Margin %] =
+        DIVIDE ( [Total Sales] - [Total Cost], [Total Sales] )
+    VAR CategoryMargins =
+        // Build the category-level result before applying the margin threshold.
+        // A variable holds its evaluated result; it is not a reusable measure.
+        SUMMARIZECOLUMNS (
+            Sales[Category],
+            "Margin", [Margin %]
+        )
+
+EVALUATE
+    // FILTER inspects the virtual Margin column for each category row.
+    // Expected: Accessories and Clothing; Bikes is below 30%.
+    FILTER ( CategoryMargins, [Margin] >= 0.30 )
+ORDER BY [Margin] DESC

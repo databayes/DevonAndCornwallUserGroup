@@ -1,0 +1,10 @@
+// Use a table constructor for small inline examples or test inputs.
+// Each parenthesized tuple is a row; each expression in it is a column value.
+// Every tuple must contain the same number of expressions.
+// Here the output is two rows by two columns, named Value1 and Value2.
+// Contrast: { 1, 2, 3 } is three rows; { ( 1, 2, 3 ) } is one row.
+EVALUATE
+    {
+        ( "Bikes",    2000 ),
+        ( "Clothing",  400 )
+    }

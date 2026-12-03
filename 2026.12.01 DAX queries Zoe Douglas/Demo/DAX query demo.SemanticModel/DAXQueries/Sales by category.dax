@@ -1,0 +1,11 @@
+// Use SUMMARIZECOLUMNS to answer a question at a chosen grouping level.
+// Six sample sales rows become three category rows.
+EVALUATE
+    SUMMARIZECOLUMNS (
+        Sales[Category],
+        // The category grouping filters the rows used by SUM.
+        // "Sales" names the result column; Revenue is the source column.
+        "Sales", SUM ( Sales[Revenue] )
+    )
+// Grouping does not guarantee order; sort the named result column explicitly.
+ORDER BY [Sales] DESC

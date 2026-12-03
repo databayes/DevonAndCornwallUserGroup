@@ -1,0 +1,23 @@
+// Use an exception list for a flow or report: return only categories needing attention.
+// These measures are query-scoped; running the query does not save them.
+DEFINE
+    MEASURE Sales[Total Sales] = SUM ( Sales[Revenue] )
+    MEASURE Sales[Total Cost] = SUM ( Sales[Cost] )
+    MEASURE Sales[Margin %] =
+        DIVIDE ( [Total Sales] - [Total Cost], [Total Sales] )
+EVALUATE
+    FILTER (
+        // First calculate sales and margin at category grain.
+        SUMMARIZECOLUMNS (
+            Sales[Category],
+            "Sales", [Total Sales],
+            "Margin", [Margin %]
+        ),
+        // Then filter the calculated result, not individual sales rows.
+        // Expected with the sample: Bikes, 2,000 sales, 0.23 margin.
+        // DAX treats BLANK as zero in this comparison: this rule also
+        // includes an undefined margin if such a row reaches FILTER.
+        [Margin] < 0.25
+    )
+// Put the lowest margins first.
+ORDER BY [Margin] ASC

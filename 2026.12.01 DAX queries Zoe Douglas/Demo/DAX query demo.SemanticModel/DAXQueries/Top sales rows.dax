@@ -1,0 +1,9 @@
+// Use TOPN to inspect the largest sales rows without returning the whole table.
+// All original Sales columns are returned, not only the ordering column.
+// Ties at the cutoff can return more than three rows; add a unique
+// tie-breaker to TOPN's ordering arguments if an exact count is required.
+EVALUATE
+    TOPN ( 3, Sales, Sales[Revenue], DESC )
+// TOPN selects the rows; ORDER BY separately controls display order.
+ORDER BY
+    Sales[Revenue] DESC

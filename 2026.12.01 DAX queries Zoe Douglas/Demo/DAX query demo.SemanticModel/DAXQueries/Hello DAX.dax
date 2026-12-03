@@ -1,0 +1,5 @@
+// Use this as a minimal connection/editor check: no model tables are needed.
+// EVALUATE needs a table. Braces turn the string into a one-row table.
+// A single-column constructor names its result column Value.
+EVALUATE
+    { "Hello, everyone!" }
